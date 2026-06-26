@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}החלפת רשומות השאלה{% endblock %}
+{% block content %}
+<div class="content-container">
+    <h2 class="text-center mb-4">החלפת רשומות השאלה (תחזוקה)</h2>
+    <div class="alert alert-warning">
+        כלי תחזוקה לשחזור/מיגרציה. העלאת CSV <u>תחליף</u> את כל רשומות ההשאלה הקיימות.
+        השתמש בקובץ שהורד ממסך הסטטוס (אותו פורמט עמודות).
+    </div>
+    <form method="POST" action="{{ url_for('main.upload_distributions') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+            <label for="csv" class="form-label">קובץ CSV</label>
+            <input type="file" class="form-control" id="csv" name="csv" accept=".csv" required>
+        </div>
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="authorize" name="authorize" value="yes" required>
+            <label class="form-check-label" for="authorize">אני מאשר/ת את החלפת כל רשומות ההשאלה.</label>
+        </div>
+        <div class="mb-3">
+            <label for="password" class="form-label">הזן סיסמה לאישור</label>
+            <input type="password" class="form-control" id="password" name="password" required>
+        </div>
+        <button type="submit" class="btn btn-danger">החלף רשומות</button>
+    </form>
+</div>
+{% endblock %}

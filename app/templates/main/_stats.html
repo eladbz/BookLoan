@@ -1,0 +1,18 @@
+<div class="card mb-4 stats-panel">
+    <div class="card-body">
+        <h5 class="card-title text-center mb-3">סטטיסטיקת השאלה</h5>
+        <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
+            {% for g in stats.per_grade %}
+            <div class="stat-chip">
+                <span class="stat-letter">{{ g.letter }}</span>
+                <span class="stat-numbers">{{ g.received }} / {{ g.total }}</span>
+                <span class="stat-pct">({{ g.percent }}%)</span>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center stat-total">
+            סה״כ: <strong>{{ stats.total_received }} / {{ stats.total_roster }}</strong>
+            ({{ stats.total_percent }}%)
+        </div>
+    </div>
+</div>

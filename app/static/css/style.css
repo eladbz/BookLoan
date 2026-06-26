@@ -1,157 +1,88 @@
 body {
-    font-family: Arial, sans-serif;
-    margin: 0;
-    padding: 20px;
-    background-color: #f5f5f5;
+    background-color: #f8f9fa;
     direction: rtl;
 }
 
-.container {
-    max-width: 800px;
-    margin: 0 auto;
-    background: white;
+.content-container {
+    max-width: 900px;
+    margin: 20px auto;
     padding: 20px;
+    background-color: white;
     border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-}
-.navbar .container {
-    background-color: #0066cc !important;
-}
-
-.form-group {
-    margin-bottom: 15px;
-}
-
-label {
-    display: block;
-    margin-bottom: 5px;
-}
-
-input[type="text"],
-input[type="password"],
-select {
-    width: 100%;
-    padding: 8px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-}
-
-button {
-    background-color: #4CAF50;
-    color: white;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-}
-
-button:hover {
-    background-color: #45a049;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
 }
 
 .flash-message {
-    padding: 10px;
-    margin-bottom: 20px;
-    background-color: #f44336;
-    color: white;
-    border-radius: 4px;
+    margin-bottom: 1rem;
 }
 
-.navbar {
-    background-color: #0066cc !important;  /* Set navbar background to blue */
-}
-
-.navbar-nav .nav-link {
-    color: white !important;  /* Force white text color */
-}
-
-.navbar-nav .nav-link:hover {
-    color: rgba(255, 255, 255, 0.8) !important;  /* Slightly transparent white on hover */
-}
-
-.navbar-nav .nav-link.active {
-    color: #ffffff !important;
-    font-weight: bold;
-}
-
-.distributions-table {
+/* Header / logo */
+.site-header {
+    text-align: center;
+    padding: 10px 20px;
+    background-color: #fff;
+    border-bottom: 1px solid #e0e0e0;
     width: 100%;
-    border-collapse: collapse;
-    margin-top: 20px;
+}
+.logo-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.site-logo {
+    max-width: 100%;
+    max-height: min(15vh, 120px);
+    object-fit: contain;
+}
+@media (max-width: 768px) {
+    .site-logo { max-height: min(12vh, 80px); }
 }
 
-.distributions-table th,
-.distributions-table td {
-    border: 1px solid #ddd;
-    padding: 8px;
-    text-align: right;
+/* Statistics panel */
+.stats-panel { background: #f8f9fa; }
+.stat-chip {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 6px 12px;
+    background: #fff;
+    text-align: center;
+    min-width: 90px;
 }
+.stat-letter { font-weight: 700; font-size: 1.2rem; display: block; }
+.stat-numbers { display: block; }
+.stat-pct { color: #6c757d; font-size: 0.9rem; }
+.stat-total { font-size: 1.15rem; }
 
-.distributions-table th {
-    background-color: #f5f5f5;
+/* Distributions / users tables */
+.table-container {
+    max-height: 70vh;
+    overflow-y: auto;
+    position: relative;
 }
-
-.student-details {
-    margin-top: 20px;
-    padding: 20px;
-    background-color: #f9f9f9;
-    border-radius: 4px;
-}
-
-
 .distributions-table {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    margin-top: 20px;
+    margin-top: 10px;
     background: white;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-    border-radius: 8px;
 }
-
+.distributions-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: white;
+}
 .distributions-table th,
 .distributions-table td {
     border: 1px solid #ddd;
-    padding: 12px 15px;
+    padding: 10px 12px;
     text-align: right;
 }
-
-.distributions-table th {
-    background-color: #f8f9fa;
-    font-weight: 600;
-    border-bottom: 2px solid #dee2e6;
-}
-
-.distributions-table tr:nth-child(even) {
-    background-color: #f8f9fa;
-}
-
-.distributions-table tr:hover {
-    background-color: #f2f2f2;
-}
-
-.distributions-table th:first-child {
-    border-top-right-radius: 8px;
-}
-
-.distributions-table th:last-child {
-    border-top-left-radius: 8px;
-}
-
-.distributions-table tr:last-child td:first-child {
-    border-bottom-right-radius: 8px;
-}
-
-.distributions-table tr:last-child td:last-child {
-    border-bottom-left-radius: 8px;
-}
-
 .distributions-table th {
     cursor: pointer;
     user-select: none;
-    transition: background-color 0.2s;
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
 }
-
-.distributions-table th:hover {
-    background-color: #e9ecef;
-}
+.distributions-table th:hover { background-color: #e9ecef; }
+.distributions-table tr:nth-child(even) { background-color: #f8f9fa; }
