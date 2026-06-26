@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}העלאת רשימת תלמידים{% endblock %}
+{% block content %}
+<div class="content-container">
+    <h2 class="text-center mb-4">העלאת רשימת תלמידים</h2>
+
+    {% if stage == 'preview' %}
+    <div class="alert alert-warning">
+        <strong>שים לב:</strong> פעולה זו <u>תחליף</u> את כל רשימת התלמידים הקיימת
+        ({{ current_count }} תלמידים) ב־{{ new_count }} תלמידים מהקובץ שהועלה.
+    </div>
+
+    {% if warnings %}
+    <div class="alert alert-secondary">
+        <strong>אזהרות ({{ warnings|length }}):</strong>
+        <ul class="mb-0">
+            {% for w in warnings[:50] %}<li>{{ w }}</li>{% endfor %}
+            {% if warnings|length > 50 %}<li>… ועוד {{ warnings|length - 50 }} אזהרות.</li>{% endif %}
+        </ul>
+        <small class="text-muted">אזהרות אינן חוסמות את הייבוא.</small>
+    </div>
+    {% endif %}
+
+    {% if orphans %}
+    <div class="alert alert-danger">
+        <strong>⚠ {{ orphans|length }} תלמידים שכבר קיבלו ספרים אינם מופיעים ברשימה החדשה:</strong>
+        <ul class="mb-0">
+            {% for sid, name in orphans[:30] %}<li>{{ name }} ({{ sid }})</li>{% endfor %}
+            {% if orphans|length > 30 %}<li>… ועוד {{ orphans|length - 30 }}.</li>{% endif %}
+        </ul>
+        <small>רשומות ההשאלה שלהם יישמרו ויספרו בסטטיסטיקה, אך לא יופיעו ברשימה.</small>
+    </div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('main.upload_roster') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="confirm">
+        <input type="hidden" name="token" value="{{ token }}">
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="authorize" name="authorize" value="yes" required>
+            <label class="form-check-label" for="authorize">אני מאשר/ת את החלפת רשימת התלמידים הקיימת.</label>
+        </div>
+        <div class="mb-3">
+            <label for="password" class="form-label">הזן סיסמה לאישור</label>
+            <input type="password" class="form-control" id="password" name="password" required>
+        </div>
+        <button type="submit" class="btn btn-danger">החלף רשימה</button>
+        <a href="{{ url_for('main.upload_roster') }}" class="btn btn-secondary">ביטול</a>
+    </form>
+
+    {% else %}
+    <p>הרשימה הנוכחית כוללת <strong>{{ current_count }}</strong> תלמידים.</p>
+    <p class="text-muted">
+        העלה קובץ Excel (xlsx) של בית הספר. גיליון ראשון עם הכותרות:
+        <code>ת.ז תלמיד</code>, <code>שם תלמיד</code>, <code>שכבה</code>.
+    </p>
+    <form method="POST" action="{{ url_for('main.upload_roster') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="stage">
+        <div class="mb-3">
+            <input type="file" class="form-control" name="roster" accept=".xlsx" required>
+        </div>
+        <button type="submit" class="btn btn-primary">העלה והצג תצוגה מקדימה</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}הגדרות בית הספר{% endblock %}
+{% block content %}
+<div class="content-container">
+    <h2 class="text-center mb-4">הגדרות בית הספר</h2>
+    <form method="POST" action="{{ url_for('main.settings') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3">
+            <label for="school_name" class="form-label">שם בית הספר</label>
+            <input type="text" class="form-control" id="school_name" name="school_name"
+                   value="{{ current_name }}">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">לוגו נוכחי</label><br>
+            <img src="{{ url_for('main.logo') }}" alt="לוגו" style="max-height: 80px;" class="mb-2">
+        </div>
+        <div class="mb-3">
+            <label for="logo" class="form-label">העלאת לוגו חדש (PNG/JPG/GIF/WEBP)</label>
+            <input type="file" class="form-control" id="logo" name="logo"
+                   accept=".png,.jpg,.jpeg,.gif,.webp">
+        </div>
+        <button type="submit" class="btn btn-primary">שמור הגדרות</button>
+    </form>
+</div>
+{% endblock %}

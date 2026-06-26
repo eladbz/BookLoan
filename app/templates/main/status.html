@@ -1,15 +1,17 @@
-
 {% extends "base.html" %}
-
 {% block title %}סטטוס חלוקת ספרים{% endblock %}
-
 {% block content %}
 <div class="content-container">
     <h2 class="text-center mb-4">סטטוס חלוקת ספרים</h2>
-    <div class="download-actions">
-        <button type="button" class="download-btn" onclick="downloadDistributionsCSV()">
-            הורדה CSV
-        </button>
+    <div class="d-flex justify-content-between mb-3">
+        <a class="btn btn-outline-primary" href="{{ url_for('main.status_download') }}">הורדה CSV</a>
+        {% if current_user.is_admin %}
+        <form method="POST" action="{{ url_for('main.reset') }}"
+              onsubmit="return confirm('לאפס את כל רשומות ההשאלה? פעולה זו אינה הפיכה.');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline-danger">איפוס נתונים</button>
+        </form>
+        {% endif %}
     </div>
 
     <div class="table-container">
@@ -19,7 +21,8 @@
                     <th onclick="sortTable(0)">תאריך ▼</th>
                     <th onclick="sortTable(1)">תעודת זהות ▼</th>
                     <th onclick="sortTable(2)">שם תלמיד ▼</th>
-                    <th onclick="sortTable(3)">מקבל ▼</th>
+                    <th onclick="sortTable(3)">כיתה ▼</th>
+                    <th onclick="sortTable(4)">מקבל ▼</th>
                 </tr>
             </thead>
             <tbody>
@@ -28,6 +31,7 @@
                     <td>{{ dist.date }}</td>
                     <td>{{ dist.student_id }}</td>
                     <td>{{ dist.student_name }}</td>
+                    <td>{{ dist.grade_str }}</td>
                     <td>{{ dist.receiver }}</td>
                 </tr>
                 {% endfor %}
@@ -35,139 +39,25 @@
         </table>
     </div>
 </div>
-
-<style>
-.table-container {
-    max-height: 70vh;
-    overflow-y: auto;
-    position: relative;
-}
-
-.distributions-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-}
-
-.distributions-table thead {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background: white;
-}
-
-.distributions-table th {
-    cursor: pointer;
-    user-select: none;
-    background-color: #f8f9fa;
-    border-bottom: 2px solid #dee2e6;
-}
-
-.distributions-table th:hover {
-    background-color: #e0e0e0;
-}
-
-/* Add shadow to the header when scrolling */
-.table-container::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 5px;
-    pointer-events: none;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-</style>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-function sortTable(colIndex) {
+function sortTable(col) {
     const table = document.getElementById('distributionsTable');
-    const tbody = table.getElementsByTagName('tbody')[0];
-    const rows = Array.from(tbody.getElementsByTagName('tr'));
-    const headers = table.getElementsByTagName('th');
-
-    // Toggle sort direction
-    const currentDirection = headers[colIndex].textContent.includes('▼') ? 'asc' : 'desc';
-
-    // Reset all headers
-    for (let header of headers) {
-        header.textContent = header.textContent.replace(/[▼▲]/, '▼');
-    }
-
-    // Update clicked header
-    headers[colIndex].textContent = headers[colIndex].textContent.replace(
-        '▼',
-        currentDirection === 'asc' ? '▲' : '▼'
-    );
-
-    // Sort the rows
+    const tbody = table.tBodies[0];
+    const rows = Array.from(tbody.rows);
+    const headers = table.tHead.rows[0].cells;
+    const asc = headers[col].textContent.includes('▼');
+    for (const h of headers) h.textContent = h.textContent.replace(/[▼▲]/, '▼');
+    headers[col].textContent = headers[col].textContent.replace('▼', asc ? '▲' : '▼');
     rows.sort((a, b) => {
-        const aValue = a.cells[colIndex].textContent.trim();
-        const bValue = b.cells[colIndex].textContent.trim();
-
-        // Date comparison for the first column
-        if (colIndex === 0) {
-            const dateA = new Date(aValue);
-            const dateB = new Date(bValue);
-            return currentDirection === 'asc'
-                ? dateA - dateB
-                : dateB - dateA;
-        }
-
-        // Regular string comparison for other columns
-        return currentDirection === 'asc'
-            ? aValue.localeCompare(bValue, 'he')
-            : bValue.localeCompare(aValue, 'he');
+        const x = a.cells[col].textContent.trim();
+        const y = b.cells[col].textContent.trim();
+        if (col === 0) return asc ? new Date(x) - new Date(y) : new Date(y) - new Date(x);
+        return asc ? x.localeCompare(y, 'he') : y.localeCompare(x, 'he');
     });
-
-    // Reinsert sorted rows
-    rows.forEach(row => tbody.appendChild(row));
+    rows.forEach(r => tbody.appendChild(r));
 }
-
-function downloadDistributionsCSV() {
-    const table = document.getElementById('distributionsTable');
-    if (!table) return;
-
-    const rows = table.querySelectorAll('tr');
-    const csv = [];
-
-    rows.forEach(row => {
-        const cells = row.querySelectorAll('th, td');
-        const csvRow = [];
-
-        cells.forEach(cell => {
-            // Clean text: remove newlines, trim, and strip sort arrows
-            let text = cell.innerText.replace(/\s+/g, ' ').trim().replace(/[▼▲]/g, '');
-
-            // Escape quotes by doubling them
-            text = text.replace(/"/g, '""');
-
-            // Wrap every field in quotes to be safe
-            csvRow.push(`"${text}"`);
-        });
-
-        csv.push(csvRow.join(','));
-    });
-
-    // Prepend BOM for proper UTF-8 (Hebrew) handling in Excel
-    const bom = '\uFEFF';
-    const csvContent = bom + csv.join('\n');
-
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-
-    const a = document.createElement('a');
-    a.href = url;
-    const today = new Date().toISOString().slice(0, 10);
-    a.download = `distribution-status_${today}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-}
-
 </script>
 {% endblock %}

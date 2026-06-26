@@ -1,0 +1,25 @@
+# Render.com Blueprint (§8) — free tier.
+# Data lives in a managed PostgreSQL database (durable across restarts/deploys),
+# so the web service needs no persistent disk and runs on the free plan.
+databases:
+  - name: book-loan-db
+    plan: free
+    databaseName: bookloan
+    user: bookloan
+
+services:
+  - type: web
+    name: book-loan
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /health
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true        # Render generates and stores a strong secret
+      - key: DATABASE_URL
+        fromDatabase:
+          name: book-loan-db
+          property: connectionString

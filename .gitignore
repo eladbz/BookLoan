@@ -1,4 +1,19 @@
-*.csv
-.idea/*
+__pycache__/
+*.pyc
+.venv/
+.idea/
 .env
+*.csv
+
+# Durable data (SQLite DB, uploaded logo, staged roster files) — never commit.
+/data/
+*.sqlite3
+*.sqlite3-*
+
+# Legacy committed secrets / service-account keys — keep ignored.
 serviceAccountKey.json
+*-service-account*.json
+active-guild-*.json
+
+# Student rosters (PII) — never commit
+*.xlsx

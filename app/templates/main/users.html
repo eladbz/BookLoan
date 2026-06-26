@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}ניהול משתמשים{% endblock %}
+{% block content %}
+<div class="content-container">
+    <h2 class="text-center mb-4">ניהול משתמשים</h2>
+
+    <h5>הוספת משתמש</h5>
+    <form method="POST" action="{{ url_for('main.users') }}" class="row g-2 align-items-end mb-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="create">
+        <div class="col-md-4">
+            <label class="form-label">שם משתמש</label>
+            <input type="text" class="form-control" name="username" required>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">סיסמה</label>
+            <input type="password" class="form-control" name="password" required>
+        </div>
+        <div class="col-md-3 form-check ms-2">
+            <input class="form-check-input" type="checkbox" id="is_admin" name="is_admin" value="yes">
+            <label class="form-check-label" for="is_admin">מנהל מערכת</label>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">הוסף</button>
+        </div>
+    </form>
+
+    <h5>משתמשים קיימים</h5>
+    <table class="distributions-table">
+        <thead>
+            <tr><th>שם משתמש</th><th>תפקיד</th><th>פעולות</th></tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ u.username }}</td>
+                <td>{{ 'מנהל' if u.is_admin else 'צוות' }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('main.users') }}" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="toggle_admin">
+                        <input type="hidden" name="user_id" value="{{ u.id }}">
+                        <button class="btn btn-sm btn-outline-secondary">
+                            {{ 'הסר הרשאת מנהל' if u.is_admin else 'הפוך למנהל' }}
+                        </button>
+                    </form>
+                    <form method="POST" action="{{ url_for('main.users') }}" class="d-inline"
+                          onsubmit="return confirm('למחוק את המשתמש {{ u.username }}?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="user_id" value="{{ u.id }}">
+                        <button class="btn btn-sm btn-outline-danger">מחק</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

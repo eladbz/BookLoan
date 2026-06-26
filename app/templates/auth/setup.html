@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}הגדרה ראשונית{% endblock %}
+{% block content %}
+<div class="content-container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <h2 class="text-center mb-3">הגדרה ראשונית — יצירת מנהל מערכת</h2>
+            <p class="text-center text-muted mb-4">
+                לא קיים מנהל מערכת. צור את חשבון המנהל הראשון כדי להתחיל.
+            </p>
+            <form method="POST" action="{{ url_for('auth.setup') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-3">
+                    <label for="username" class="form-label">שם משתמש</label>
+                    <input type="text" class="form-control" id="username" name="username" required>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">סיסמה</label>
+                    <input type="password" class="form-control" id="password" name="password" required>
+                </div>
+                <div class="mb-3">
+                    <label for="confirm_password" class="form-label">אימות סיסמה</label>
+                    <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+                </div>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary">צור מנהל מערכת</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
