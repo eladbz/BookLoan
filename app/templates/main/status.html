@@ -3,36 +3,58 @@
 {% block content %}
 <div class="content-container">
     <h2 class="text-center mb-4">סטטוס חלוקת ספרים</h2>
-    <div class="d-flex justify-content-between mb-3">
-        <a class="btn btn-outline-primary" href="{{ url_for('main.status_download') }}">הורדה CSV</a>
-        {% if current_user.is_admin %}
-        <form method="POST" action="{{ url_for('main.reset') }}"
-              onsubmit="return confirm('לאפס את כל רשומות ההשאלה? פעולה זו אינה הפיכה.');">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button type="submit" class="btn btn-outline-danger">איפוס נתונים</button>
-        </form>
-        {% endif %}
+
+    {% include "main/_stats.html" %}
+
+    {% set received_count = students | selectattr('received') | list | length %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div class="btn-group" role="group" aria-label="סינון">
+            <button type="button" class="btn btn-outline-primary active" data-filter="all"
+                    onclick="filterRows('all', this)">הכל ({{ students | length }})</button>
+            <button type="button" class="btn btn-outline-success" data-filter="received"
+                    onclick="filterRows('received', this)">קיבלו ({{ received_count }})</button>
+            <button type="button" class="btn btn-outline-danger" data-filter="pending"
+                    onclick="filterRows('pending', this)">טרם קיבלו ({{ students | length - received_count }})</button>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-primary" href="{{ url_for('main.status_download') }}">הורדה CSV</a>
+            {% if current_user.is_admin %}
+            <form method="POST" action="{{ url_for('main.reset') }}"
+                  onsubmit="return confirm('לאפס את כל רשומות ההשאלה? פעולה זו אינה הפיכה.');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline-danger">איפוס נתונים</button>
+            </form>
+            {% endif %}
+        </div>
     </div>
 
     <div class="table-container">
         <table class="distributions-table" id="distributionsTable">
             <thead>
                 <tr>
-                    <th onclick="sortTable(0)">תאריך ▼</th>
+                    <th onclick="sortTable(0)">כיתה ▼</th>
                     <th onclick="sortTable(1)">תעודת זהות ▼</th>
                     <th onclick="sortTable(2)">שם תלמיד ▼</th>
-                    <th onclick="sortTable(3)">כיתה ▼</th>
+                    <th onclick="sortTable(3)">סטטוס ▼</th>
                     <th onclick="sortTable(4)">מקבל ▼</th>
+                    <th onclick="sortTable(5)" data-type="date">תאריך קבלה ▼</th>
                 </tr>
             </thead>
             <tbody>
-                {% for dist in distributions %}
-                <tr>
-                    <td>{{ dist.date }}</td>
-                    <td>{{ dist.student_id }}</td>
-                    <td>{{ dist.student_name }}</td>
-                    <td>{{ dist.grade_str }}</td>
-                    <td>{{ dist.receiver }}</td>
+                {% for s in students %}
+                <tr data-status="{{ 'received' if s.received else 'pending' }}">
+                    <td>{{ s.grade_str }}</td>
+                    <td>{{ s.student_id }}</td>
+                    <td>{{ s.student_name }}</td>
+                    <td>
+                        {% if s.received %}
+                        <span class="badge bg-success">קיבל</span>
+                        {% else %}
+                        <span class="badge bg-secondary">טרם קיבל</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ s.receiver }}</td>
+                    <td>{{ s.date }}</td>
                 </tr>
                 {% endfor %}
             </tbody>
@@ -43,18 +65,34 @@
 
 {% block extra_js %}
 <script>
+function filterRows(filter, btn) {
+    document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    for (const row of document.querySelectorAll('#distributionsTable tbody tr')) {
+        const status = row.getAttribute('data-status');
+        row.style.display = (filter === 'all' || status === filter) ? '' : 'none';
+    }
+}
+
 function sortTable(col) {
     const table = document.getElementById('distributionsTable');
     const tbody = table.tBodies[0];
     const rows = Array.from(tbody.rows);
     const headers = table.tHead.rows[0].cells;
+    const isDate = headers[col].dataset.type === 'date';
     const asc = headers[col].textContent.includes('▼');
     for (const h of headers) h.textContent = h.textContent.replace(/[▼▲]/, '▼');
     headers[col].textContent = headers[col].textContent.replace('▼', asc ? '▲' : '▼');
     rows.sort((a, b) => {
         const x = a.cells[col].textContent.trim();
         const y = b.cells[col].textContent.trim();
-        if (col === 0) return asc ? new Date(x) - new Date(y) : new Date(y) - new Date(x);
+        if (isDate) {
+            // Students without a date (not received) sort to the bottom.
+            if (!x && !y) return 0;
+            if (!x) return 1;
+            if (!y) return -1;
+            return asc ? new Date(x) - new Date(y) : new Date(y) - new Date(x);
+        }
         return asc ? x.localeCompare(y, 'he') : y.localeCompare(x, 'he');
     });
     rows.forEach(r => tbody.appendChild(r));

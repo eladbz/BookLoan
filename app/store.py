@@ -64,6 +64,26 @@ def all_distributions():
     } for r in rows]
 
 
+def all_students_status():
+    """Every roster student with whether they've received books yet (§3.3).
+
+    Received students keep their distribution's receiver/date; the rest show
+    blanks. Ordered by grade, then class, then name so the roster reads top-down.
+    """
+    dist_by_id = {d.student_id: d for d in Distribution.query.all()}
+    students = Student.query.order_by(
+        Student.grade, Student.class_num, Student.name
+    ).all()
+    return [{
+        'student_id': s.student_id,
+        'student_name': s.name,
+        'grade_str': grade_str(s.grade, s.class_num),
+        'received': s.student_id in dist_by_id,
+        'receiver': dist_by_id[s.student_id].receiver if s.student_id in dist_by_id else '',
+        'date': dist_by_id[s.student_id].created_at if s.student_id in dist_by_id else '',
+    } for s in students]
+
+
 def reset_distributions():
     Distribution.query.delete()
     db.session.commit()

@@ -12,8 +12,8 @@ from app.models import (User, admin_count, get_setting, set_setting,
 from app.grades import normalize_form_grade
 from app.idcheck import normalize_id, is_valid_israeli_id
 from app.store import (find_student, distribution_for, record_distribution,
-                       all_distributions, reset_distributions, compute_stats,
-                       roster_count)
+                       all_distributions, all_students_status, reset_distributions,
+                       compute_stats, roster_count)
 from app import roster as roster_mod
 
 
@@ -128,7 +128,9 @@ def receive_books():
 @bp.route('/status')
 @login_required
 def status():
-    return render_template('main/status.html', distributions=all_distributions())
+    students = all_students_status()
+    return render_template('main/status.html', students=students,
+                           stats=compute_stats())
 
 
 @bp.route('/status/download')
